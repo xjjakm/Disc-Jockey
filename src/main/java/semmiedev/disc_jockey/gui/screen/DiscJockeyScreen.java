@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.NonNull;
@@ -344,21 +343,21 @@ public class DiscJockeyScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(@NonNull GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         int playbackY = 14;
         int playbackHeight = 76; // 14+12+12+14+2+16+4(pad)
         int halfWidth = contentWidth / 2;
-        context.blit(RenderPipelines.GUI_TEXTURED, AbstractSelectionList.INWORLD_MENU_LIST_BACKGROUND, contentX + 5, playbackY, halfWidth, playbackY + playbackHeight, halfWidth - 10, playbackHeight, 32, 32);
+        context.fill(contentX + 5, playbackY, contentX + halfWidth - 5, playbackY + playbackHeight, 0x80000000);
 
         int previewY = playbackY + playbackHeight + 6;
         int previewHeight = 76;
-        context.blit(RenderPipelines.GUI_TEXTURED, AbstractSelectionList.INWORLD_MENU_LIST_BACKGROUND, contentX + 5, previewY, halfWidth, previewY + previewHeight, halfWidth - 10, previewHeight, 32, 32);
+        context.fill(contentX + 5, previewY, contentX + halfWidth - 5, previewY + previewHeight, 0x80000000);
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
         context.text(font, DROP_HINT, contentX + contentWidth / 2, 5, 0xFFFFFF);
         context.text(font, SELECT_SONG, contentX + (contentWidth / 4 * 3), 20, 0xFFFFFF);

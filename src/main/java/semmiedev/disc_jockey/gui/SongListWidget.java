@@ -7,10 +7,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import semmiedev.disc_jockey.Main;
 import semmiedev.disc_jockey.Song;
@@ -95,7 +92,7 @@ public class SongListWidget extends AbstractSelectionList<SongListWidget.Entry> 
         if (current == -1) {
             next = direction > 0 ? 0 : entries.size() - 1;
         } else {
-            next = Mth.clamp(current + direction, 0, entries.size() - 1);
+            next = Math.clamp(current + direction, 0, entries.size() - 1);
         }
         Entry entry = entries.get(next);
         this.setSelected(entry);
@@ -156,8 +153,6 @@ public class SongListWidget extends AbstractSelectionList<SongListWidget.Entry> 
     }
 
     public static class SongEntry extends Entry {
-        private static final Identifier ICONS = Identifier.fromNamespaceAndPath(Main.MOD_ID, "textures/gui/icons.png");
-
         public final int index;
         public final Song song;
 
@@ -173,7 +168,7 @@ public class SongListWidget extends AbstractSelectionList<SongListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             int x = this.getX();
             int y = this.getY();
             int entryWidth = this.getWidth();
@@ -186,7 +181,7 @@ public class SongListWidget extends AbstractSelectionList<SongListWidget.Entry> 
 
             context.text(client.font, song.displayName, x + 18, y + 5, selected ? 0xFFFFFFFF : 0xFF808080);
 
-            context.blit(RenderPipelines.GUI_TEXTURED, ICONS, x + 2, y + 2, (favorite ? 26 : 0) + (isOverFavoriteButton(mouseX, mouseY) ? 13 : 0), 0, 13, 12, 52, 12);
+            context.text(client.font, favorite ? "★" : "☆", x + 2, y + 4, selected ? 0xFFFFFFFF : 0xFF808080);
         }
 
         public Component getNarrateText() {
@@ -256,7 +251,7 @@ public class SongListWidget extends AbstractSelectionList<SongListWidget.Entry> 
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             int x = this.getX();
             int y = this.getY();
             int entryWidth = this.getWidth();
