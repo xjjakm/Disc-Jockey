@@ -1,11 +1,9 @@
 package semmiedev.disc_jockey.gui.hud;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.jspecify.annotations.Nullable;
 import semmiedev.disc_jockey.Main;
 
 public class PlaybackProgressOverlay implements HudElement {
@@ -14,8 +12,7 @@ public class PlaybackProgressOverlay implements HudElement {
     private static final int TEXT_COLOR = 0xEEFFFFFF;
 
     @Override
-    public void extractRenderState(@Nullable GuiGraphicsExtractor context, @Nullable DeltaTracker tickCounter) {
-        if (context == null) return;
+    public void extractRenderState(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         boolean isInGame = client.gui.screen() == null;
 

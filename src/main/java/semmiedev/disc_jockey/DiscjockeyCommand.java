@@ -4,15 +4,17 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import org.jetbrains.annotations.Nullable;
 import semmiedev.disc_jockey.gui.screen.DiscJockeyScreen;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
@@ -53,7 +55,7 @@ public class DiscjockeyCommand {
                         )
                         .then(literal("play")
                                 .then(argument("song", StringArgumentType.greedyString())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(SongLoader.SONG_SUGGESTIONS, builder))
+                                        .suggests((context, builder) -> suggest(SongLoader.SONG_SUGGESTIONS, builder))
                                         .executes(context -> {
                                             if (!isLoading(context)) {
                                                 String songName = StringArgumentType.getString(context, "song");
@@ -95,7 +97,7 @@ public class DiscjockeyCommand {
                         )
                         .then(literal("speed")
                                 .then(argument("speed", FloatArgumentType.floatArg(0.0001F, 15.0F))
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.asList("0.5", "0.75", "1", "1.25", "1.5", "2"), builder))
+                                        .suggests((context, builder) -> suggest(Arrays.asList("0.5", "0.75", "1", "1.25", "1.5", "2"), builder))
                                         .executes(context -> {
                                             Main.SONG_PLAYER.speed = FloatArgumentType.getFloat(context, "speed");
                                             context.getSource().sendFeedback(Component.translatable(Main.MOD_ID + ".speed_changed", Main.SONG_PLAYER.speed));
@@ -129,9 +131,9 @@ public class DiscjockeyCommand {
                                 })
                                 .then(literal("map")
                                         .then(argument("originalInstrument", StringArgumentType.word())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(instrumentNamesAndAll, builder))
+                                                .suggests((context, builder) -> suggest(instrumentNamesAndAll, builder))
                                                 .then(argument("newInstrument", StringArgumentType.word())
-                                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(instrumentNamesAndNothing, builder))
+                                                        .suggests((context, builder) -> suggest(instrumentNamesAndNothing, builder))
                                                         .executes(context -> {
                                                             String originalInstrumentStr = StringArgumentType.getString(context, "originalInstrument");
                                                             String newInstrumentStr = StringArgumentType.getString(context, "newInstrument");
@@ -175,7 +177,7 @@ public class DiscjockeyCommand {
                                 )
                                 .then(literal("unmap")
                                         .then(argument("instrument", StringArgumentType.word())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(instrumentNames, builder))
+                                                .suggests((context, builder) -> suggest(instrumentNames, builder))
                                                 .executes(context -> {
                                                     String instrumentStr = StringArgumentType.getString(context, "instrument");
 
@@ -254,6 +256,16 @@ public class DiscjockeyCommand {
             return true;
         }
         return false;
+    }
+
+    private static CompletableFuture<Suggestions> suggest(Collection<String> options, SuggestionsBuilder builder) {
+        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+        for (String option : options) {
+            if (option.toLowerCase(Locale.ROOT).startsWith(remaining)) {
+                builder.suggest(option);
+            }
+        }
+        return builder.buildFuture();
     }
 
     private static String padZeroes(int number, int length) {
